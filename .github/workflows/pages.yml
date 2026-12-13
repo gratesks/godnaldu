@@ -1,0 +1,30 @@
+name: Publish Year on Ice
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['godnaldu-migration.zip']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Extract the uploaded static website
+        run: |
+          unzip -q godnaldu-migration.zip -d public
+          test -f public/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment
